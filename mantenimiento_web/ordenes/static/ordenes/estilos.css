@@ -1,0 +1,125 @@
+/* Estilos del sistema de mantenimiento industrial */
+
+:root {
+  --azul: #1f4e79;
+  --azul-claro: #e8f0f8;
+  --gris: #f4f6f8;
+  --borde: #d5dbe1;
+  --texto: #1d2733;
+  --rojo: #b42318;
+  --verde: #1e7d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--texto);
+  background: var(--gris);
+  line-height: 1.5;
+}
+
+/* Barra superior */
+.barra {
+  background: var(--azul);
+  color: #fff;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.marca { font-weight: 700; font-size: 1.1rem; }
+.barra nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+.barra .usuario { margin-right: 12px; }
+.barra nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.barra nav a:hover { background: rgba(255, 255, 255, 0.15); }
+.form-salir { margin-left: auto; }
+.form-salir button {
+  background: #fff;
+  color: var(--azul);
+}
+
+/* Contenido */
+.contenedor {
+  max-width: 1150px;
+  margin: 24px auto;
+  padding: 24px 28px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+h2 { margin-top: 0; color: var(--azul); }
+h3 { margin-top: 28px; color: var(--azul); }
+hr { border: 0; border-top: 1px solid var(--borde); margin: 24px 0; }
+a { color: var(--azul); }
+
+/* Mensajes */
+.msg-error, .msg-success {
+  padding: 10px 14px;
+  margin: 0 0 16px;
+  border-radius: 6px;
+  border: 1px solid;
+}
+.msg-error { background: #fdecea; border-color: var(--rojo); color: var(--rojo); }
+.msg-success { background: #e7f5ee; border-color: var(--verde); color: var(--verde); }
+.errorlist { color: var(--rojo); margin: 4px 0; padding-left: 18px; }
+
+/* Formularios */
+form { margin: 8px 0; }
+label { font-weight: 600; margin-right: 6px; }
+input, select, textarea {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  margin: 4px 8px 4px 0;
+  max-width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--azul-claro);
+  border-color: var(--azul);
+}
+input[type="number"] { width: 80px; }
+button {
+  font: inherit;
+  cursor: pointer;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--azul);
+  color: #fff;
+}
+button:hover { opacity: 0.9; }
+.inline-form { display: inline-block; margin-right: 6px; }
+
+/* Tablas */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 14px 0 20px;
+  font-size: 0.95rem;
+}
+th, td {
+  border-bottom: 1px solid var(--borde);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: middle;
+}
+th { background: var(--azul-claro); color: var(--azul); }
+tbody tr:hover { background: #fafbfc; }
+
+/* Botón de eliminación definitiva */
+button.btn-eliminar { background: var(--rojo); }

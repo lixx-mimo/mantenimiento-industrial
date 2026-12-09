@@ -1,0 +1,118 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Administración de cuentas{% endblock %}
+
+{% block content %}
+<h2>Administración de cuentas</h2>
+
+<h3>Cuentas registradas</h3>
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Usuario</th>
+      <th>Nombre completo</th>
+      <th>Rol</th>
+      <th>Técnico vinculado</th>
+      <th>Estado</th>
+      <th>Activar / Desactivar</th>
+      <th>Restablecer contraseña</th>
+      <th>Eliminar</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in cuentas %}
+      <tr>
+        <td>{{ c.NombreUsuario }}</td>
+        <td>{{ c.NombreCompleto }}</td>
+        <td>{{ c.Rol }}</td>
+        <td>{{ c.IdTecnico|default:"—" }}</td>
+        <td>
+          {% if c.Activo %}
+            Activo
+          {% else %}
+            Inactivo
+          {% endif %}
+        </td>
+        <td>
+          {% if c.es_propia %}
+            <span>Cuenta actual</span>
+          {% else %}
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="cambiar_estado">
+              <input type="hidden" name="nombre_usuario" value="{{ c.NombreUsuario }}">
+              {% if c.Activo %}
+                <input type="hidden" name="nuevo_activo" value="0">
+                <button type="submit">Desactivar</button>
+              {% else %}
+                <input type="hidden" name="nuevo_activo" value="1">
+                <button type="submit">Activar</button>
+              {% endif %}
+            </form>
+          {% endif %}
+        </td>
+        <td>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="reset_password">
+            <input type="hidden" name="username" value="{{ c.NombreUsuario }}">
+            <input type="password" name="nueva_password1" placeholder="Nueva clave" required>
+            <input type="password" name="nueva_password2" placeholder="Confirmar clave" required>
+            <button type="submit">Cambiar clave</button>
+          </form>
+        </td>
+        <td>
+          {% if c.es_propia %}
+            <span>Cuenta actual</span>
+          {% else %}
+            <form method="post" class="inline-form" onsubmit="return confirm('¿Seguro que quieres eliminar la cuenta {{ c.NombreUsuario }}? No se puede recuperar.');">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="eliminar">
+              <input type="hidden" name="nombre_usuario" value="{{ c.NombreUsuario }}">
+              <button type="submit" class="btn-eliminar">Eliminar</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="8">No hay cuentas registradas.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if form_reset.errors %}
+  <div>
+    <h4>Errores al restablecer contraseña:</h4>
+    {{ form_reset.errors }}
+  </div>
+{% endif %}
+
+<hr>
+
+<h3>Crear nueva cuenta (cualquier rol)</h3>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="accion" value="crear">
+  {{ form_crear.as_p }}
+  <button type="submit">Crear cuenta</button>
+</form>
+
+<script>
+  (function () {
+    const campoRol = document.getElementById("id_rol");
+    const campoCorreo = document.getElementById("id_correo");
+    const parrafoCorreo = campoCorreo ? campoCorreo.closest("p") : null;
+
+    function alternarCorreo() {
+      if (!campoRol || !parrafoCorreo) return;
+      parrafoCorreo.style.display = campoRol.value === "Tecnico" ? "" : "none";
+    }
+
+    if (campoRol) {
+      campoRol.addEventListener("change", alternarCorreo);
+      alternarCorreo();
+    }
+  })();
+</script>
+{% endblock %}

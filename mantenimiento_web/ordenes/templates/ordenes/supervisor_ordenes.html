@@ -1,0 +1,87 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Ordenes - Supervisor{% endblock %}
+{% block content %}
+  <h2>Panel del Supervisor - Ordenes</h2>
+
+  <form method="get" action="{% url 'supervisor_ordenes' %}">
+    <label for="estado">Filtrar por estado:</label>
+    <select name="estado" id="estado">
+      <option value="">Todos</option>
+      {% for est in estados_validos %}
+        <option value="{{ est }}" {% if estado_actual == est %}selected{% endif %}>{{ est }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filtrar</button>
+  </form>
+
+  <h3>Abrir nueva orden</h3>
+  <form method="post" action="{% url 'supervisor_abrir_orden' %}">
+    {% csrf_token %}
+    <label for="id_equipo">Equipo:</label>
+    <select name="id_equipo" id="id_equipo" required>
+      {% for eq in equipos %}
+        <option value="{{ eq.IdEquipo }}">{{ eq.Codigo }} - {{ eq.Area }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="prioridad">Prioridad (1-5):</label>
+    <input type="number" name="prioridad" id="prioridad" min="1" max="5" value="3" required>
+
+    <button type="submit">Abrir orden</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Folio</th>
+        <th>Equipo</th>
+        <th>Area</th>
+        <th>Estado</th>
+        <th>Prioridad</th>
+        <th>Tecnico</th>
+        <th>Acciones</th>
+        <th>Notas</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in ordenes %}
+        <tr>
+          <td>{{ o.Folio }}</td>
+          <td>{{ o.CodigoEquipo }}</td>
+          <td>{{ o.Area }}</td>
+          <td>{{ o.EstadoOrden }}</td>
+          <td>{{ o.Prioridad }} ({{ o.NivelPrioridad }})</td>
+          <td>{{ o.TecnicoAsignado|default:"Sin asignar" }}</td>
+          <td>
+            {% if o.EstadoOrden == "Cerrada" %}
+              -
+            {% else %}
+              <form class="inline-form" method="post" action="{% url 'supervisor_asignar_tecnico' o.IdOrden %}">
+                {% csrf_token %}
+                <select name="id_tecnico" required>
+                  {% for t in tecnicos %}
+                    <option value="{{ t.IdTecnico }}">{{ t.Nombre }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit">Asignar</button>
+              </form>
+
+              <form class="inline-form" method="post" action="{% url 'supervisor_priorizar_orden' o.IdOrden %}">
+                {% csrf_token %}
+                <input type="number" name="prioridad" min="1" max="5" value="{{ o.Prioridad }}" required>
+                <button type="submit">Priorizar</button>
+              </form>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'supervisor_notas_orden' o.IdOrden %}">Ver notas</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8">No hay ordenes para mostrar.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

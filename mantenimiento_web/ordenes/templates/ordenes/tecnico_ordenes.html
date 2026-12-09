@@ -1,0 +1,45 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Mis órdenes{% endblock %}
+
+{% block content %}
+<h2>Mis órdenes asignadas</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Folio</th>
+      <th>Equipo</th>
+      <th>Area</th>
+      <th>Estado</th>
+      <th>Prioridad</th>
+      <th>Apertura</th>
+      <th>Cierre</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in ordenes %}
+      <tr>
+        <td>{{ o.Folio }}</td>
+        <td>{{ o.CodigoEquipo }}</td>
+        <td>{{ o.Area }}</td>
+        <td>{{ o.EstadoOrden }}</td>
+        <td>{{ o.Prioridad }}</td>
+        <td>{{ o.Apertura }}</td>
+        <td>{{ o.Cierre|default:"—" }}</td>
+        <td>
+          {% if o.EstadoOrden == "Asignada" %}
+            <a href="{% url 'tecnico_cerrar_orden' o.IdOrden %}">Cerrar</a>
+          {% else %}
+            —
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="8">No tienes órdenes asignadas.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

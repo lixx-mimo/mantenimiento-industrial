@@ -1,0 +1,16 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Notas descifradas - Orden #{{ id_orden }}{% endblock %}
+{% block content %}
+  <h2>Notas tecnicas descifradas (Orden #{{ id_orden }})</h2>
+  <p><a href="{% url 'supervisor_ordenes' %}">Volver a ordenes</a></p>
+
+  {% for n in notas %}
+    <div style="border:1px solid #ccc; padding:12px; margin-bottom:12px;">
+      <p><strong>Intervencion #{{ n.IdIntervencion }}</strong> (Folio {{ n.Folio }}) - Fecha: {{ n.Fecha }}</p>
+      <p><strong>Diagnostico:</strong> {{ n.DiagnosticoOriginal|default:"(Sin diagnostico)" }}</p>
+      <p><strong>Nota tecnica:</strong> {{ n.NotaTecnicaOriginal|default:"(Sin nota)" }}</p>
+    </div>
+  {% empty %}
+    <p>No hay intervenciones registradas para esta orden.</p>
+  {% endfor %}
+{% endblock %}

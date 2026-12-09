@@ -1,0 +1,44 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Cerrar {{ etiqueta_orden }}{% endblock %}
+
+{% block content %}
+<h2>Cerrar {{ etiqueta_orden }}</h2>
+
+<form method="post">
+  {% csrf_token %}
+
+  <p>
+    <label for="id_diagnostico">Diagnóstico (obligatorio, máx. 2000 caracteres):</label><br>
+    <textarea id="id_diagnostico" name="diagnostico" rows="4" cols="60" maxlength="2000" required>{{ valores.diagnostico }}</textarea>
+  </p>
+
+  <p>
+    <label for="id_nota">Nota técnica (opcional, máx. 2000 caracteres):</label><br>
+    <textarea id="id_nota" name="nota" rows="3" cols="60" maxlength="2000">{{ valores.nota }}</textarea>
+  </p>
+
+  <p>
+    <label for="id_repuesto">Repuesto (opcional):</label><br>
+    <select id="id_repuesto" name="repuesto">
+      <option value="" {% if not valores.id_repuesto %}selected{% endif %}>Sin repuesto</option>
+      {% for r in repuestos %}
+        {% with id_str=r.IdRepuesto|stringformat:"s" %}
+          <option value="{{ r.IdRepuesto }}" {% if valores.id_repuesto == id_str %}selected{% endif %}>
+            {{ r.SKU }} - {{ r.Nombre }} (existencia {{ r.Existencia }})
+          </option>
+        {% endwith %}
+      {% endfor %}
+    </select>
+  </p>
+
+  <p>
+    <label for="id_cantidad">Cantidad (entero mayor a 0, si eliges repuesto):</label><br>
+    <input id="id_cantidad" type="number" name="cantidad" min="1" step="1" value="{{ valores.cantidad }}">
+  </p>
+
+  <p>
+    <button type="submit">Cerrar orden</button>
+    <a href="{% url 'tecnico_ordenes' %}">Cancelar</a>
+  </p>
+</form>
+{% endblock %}

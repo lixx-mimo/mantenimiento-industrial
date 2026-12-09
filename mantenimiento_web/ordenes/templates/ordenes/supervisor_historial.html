@@ -1,0 +1,50 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Historial por equipo{% endblock %}
+{% block content %}
+  <h2>Historial de ordenes por equipo</h2>
+
+  <form method="get" action="{% url 'supervisor_historial' %}">
+    <label for="codigo_equipo">Equipo:</label>
+    <select name="codigo_equipo" id="codigo_equipo">
+      {% for eq in equipos %}
+        <option value="{{ eq.Codigo }}" {% if codigo_actual == eq.Codigo %}selected{% endif %}>
+          {{ eq.Codigo }} - {{ eq.Area }}
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit">Consultar</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Folio</th>
+        <th>Equipo</th>
+        <th>Area</th>
+        <th>Estado</th>
+        <th>Prioridad</th>
+        <th>Tecnico</th>
+        <th>Apertura</th>
+        <th>Cierre</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in ordenes %}
+        <tr>
+          <td>{{ o.Folio }}</td>
+          <td>{{ o.CodigoEquipo }}</td>
+          <td>{{ o.Area }}</td>
+          <td>{{ o.EstadoOrden }}</td>
+          <td>{{ o.Prioridad }} ({{ o.NivelPrioridad }})</td>
+          <td>{{ o.TecnicoAsignado|default:"Sin asignar" }}</td>
+          <td>{{ o.Apertura }}</td>
+          <td>{{ o.Cierre|default:"-" }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8">No hay ordenes registradas para este equipo.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

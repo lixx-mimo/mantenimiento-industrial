@@ -1,0 +1,32 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Bitácora - Administrador{% endblock %}
+{% block content %}
+  <h2>Bitácora de acciones (últimas 100)</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Usuario</th>
+        <th>Rol</th>
+        <th>Acción</th>
+        <th>Detalle</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in acciones %}
+        <tr>
+          <td>{{ item.fecha|date:"Y-m-d H:i:s" }}</td>
+          <td>{{ item.usuario.username|default:"Sistema" }}</td>
+          <td>{{ item.rol|default:"-" }}</td>
+          <td>{{ item.accion }}</td>
+          <td>{{ item.detalle }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="5">No hay acciones registradas en la bitácora.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

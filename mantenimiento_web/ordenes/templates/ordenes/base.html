@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Mantenimiento Industrial{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'ordenes/estilos.css' %}">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">Mantenimiento Industrial</div>
+    {% if request.user.is_authenticated %}
+      <nav>
+        <span class="usuario"><strong>{{ request.user.username }}</strong> ({{ rol|default:"Sin rol" }})</span>
+        {% if rol == 'Supervisor' or request.user.is_superuser %}
+          <a href="{% url 'supervisor_ordenes' %}">Ordenes</a>
+          <a href="{% url 'supervisor_historial' %}">Historial</a>
+          <a href="{% url 'supervisor_reportes' %}">Reportes</a>
+        {% endif %}
+        {% if rol == 'Administrador' or request.user.is_superuser %}
+          <a href="{% url 'administrador_cuentas' %}">Cuentas</a>
+          <a href="{% url 'administrador_catalogos' %}">Catálogos</a>
+          <a href="{% url 'administrador_bitacora' %}">Bitácora</a>
+        {% endif %}
+        {% if rol == 'Tecnico' %}
+          <a href="{% url 'tecnico_ordenes' %}">Mis ordenes</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}" class="form-salir">
+          {% csrf_token %}
+          <button type="submit">Salir</button>
+        </form>
+      </nav>
+    {% endif %}
+  </header>
+
+  <main class="contenedor">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="{% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    // Evita que un formulario se envíe dos veces por doble clic
+    document.addEventListener("submit", function (evento) {
+      if (evento.defaultPrevented) return;
+      const formulario = evento.target;
+      if (formulario.dataset.enviado === "1") {
+        evento.preventDefault();
+        return;
+      }
+      formulario.dataset.enviado = "1";
+    });
+    // Si se regresa con el botón Atrás, los formularios se pueden volver a usar
+    window.addEventListener("pageshow", function () {
+      document.querySelectorAll("form").forEach(function (f) { delete f.dataset.enviado; });
+    });
+  </script>
+</body>
+</html>

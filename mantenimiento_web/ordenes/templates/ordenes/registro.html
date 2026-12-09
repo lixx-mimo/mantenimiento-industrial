@@ -1,0 +1,87 @@
+{% extends "ordenes/base.html" %}
+
+{% block content %}
+<h2>Crear cuenta nueva</h2>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div>
+      {% for err in form.non_field_errors %}
+        <p>{{ err }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <p>
+    {{ form.tipo.label_tag }}
+    {{ form.tipo }}
+    {{ form.tipo.errors }}
+  </p>
+
+  <p>
+    {{ form.nombre_completo.label_tag }}
+    {{ form.nombre_completo }}
+    {{ form.nombre_completo.errors }}
+  </p>
+
+  <p>
+    {{ form.username.label_tag }}
+    {{ form.username }}
+    {{ form.username.errors }}
+  </p>
+
+  <div id="bloque-correo">
+    <p>
+      {{ form.correo.label_tag }}
+      {{ form.correo }}
+      {{ form.correo.errors }}
+    </p>
+  </div>
+
+  <div id="bloque-clave-supervisor">
+    <p>
+      {{ form.clave_supervisor.label_tag }}
+      {{ form.clave_supervisor }}
+      {{ form.clave_supervisor.errors }}
+    </p>
+  </div>
+
+  <p>
+    {{ form.password1.label_tag }}
+    {{ form.password1 }}
+    {{ form.password1.errors }}
+  </p>
+
+  <p>
+    {{ form.password2.label_tag }}
+    {{ form.password2 }}
+    {{ form.password2.errors }}
+  </p>
+
+  <button type="submit">Crear cuenta</button>
+</form>
+
+<p><a href="{% url 'login' %}">Volver al inicio de sesión</a></p>
+
+<script>
+  (function () {
+    const campoTipo = document.getElementById("id_tipo");
+    const bloqueCorreo = document.getElementById("bloque-correo");
+    const bloqueClaveSup = document.getElementById("bloque-clave-supervisor");
+
+    function alternarCampos() {
+      if (!campoTipo) return;
+      const esTecnico = campoTipo.value === "Tecnico";
+      bloqueCorreo.style.display = esTecnico ? "" : "none";
+      bloqueClaveSup.style.display = esTecnico ? "none" : "";
+    }
+
+    if (campoTipo) {
+      campoTipo.addEventListener("change", alternarCampos);
+      alternarCampos();
+    }
+  })();
+</script>
+{% endblock %}

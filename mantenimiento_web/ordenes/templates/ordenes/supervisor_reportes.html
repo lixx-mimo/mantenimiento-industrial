@@ -1,0 +1,93 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Reportes - Supervisor{% endblock %}
+{% block content %}
+  <h2>Reportes del Supervisor</h2>
+
+  <h3>Ranking de equipos por fallas</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Posicion</th>
+        <th>Equipo</th>
+        <th>Area</th>
+        <th>Total ordenes</th>
+        <th>Criticidad</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in ranking %}
+        <tr>
+          <td>{{ r.Posicion }}</td>
+          <td>{{ r.Equipo }}</td>
+          <td>{{ r.Area }}</td>
+          <td>{{ r.TotalOrdenes }}</td>
+          <td>{{ r.Criticidad }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="5">Sin datos de ranking.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Fallas por area</h3>
+  <table>
+    <thead>
+      <tr>
+        {% if fallas_area %}
+          {% for col in fallas_area.0.keys %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        {% else %}
+          <th>Resultado</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in fallas_area %}
+        <tr>
+          {% for val in f.values %}
+            <td>{{ val }}</td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr>
+          <td>Sin datos de fallas por area.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Cierres mensuales por área</h3>
+  <form method="get" action="{% url 'supervisor_reportes' %}">
+    <label for="anio">Anio:</label>
+    <input type="number" name="anio" id="anio" value="{{ anio }}" min="2000" max="2100">
+    <button type="submit">Actualizar</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        {% for col in columnas_pivot %}
+          <th>{{ col }}</th>
+        {% empty %}
+          <th>Sin columnas</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for fila in filas_pivot %}
+        <tr>
+          {% for celda in fila %}
+            <td>{{ celda }}</td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="{{ columnas_pivot|length|default:1 }}">Sin cierres registrados para {{ anio }}.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

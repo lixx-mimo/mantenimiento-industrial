@@ -1,0 +1,224 @@
+{% extends "ordenes/base.html" %}
+{% block title %}Catálogos e Inventario{% endblock %}
+
+{% block content %}
+<h2>Catálogos e Inventario del Administrador</h2>
+
+<hr>
+<h3>1. Áreas</h3>
+<form method="post" action="{% url 'crear_area' %}">
+  {% csrf_token %}
+  <label for="id_nombre_area">Nueva área:</label>
+  <input id="id_nombre_area" type="text" name="nombre" maxlength="80" required>
+  <button type="submit">Crear área</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nombre</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in areas %}
+      <tr>
+        <td>{{ a.IdArea }}</td>
+        <td>{{ a.Nombre }}</td>
+        <td>
+          <form method="post" action="{% url 'eliminar_area' %}" class="inline-form" onsubmit="return confirm('¿Seguro que quieres eliminar esta área? No se puede recuperar.');">
+            {% csrf_token %}
+            <input type="hidden" name="id_area" value="{{ a.IdArea }}">
+            <button type="submit" class="btn-eliminar">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="3">No hay áreas registradas.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+<h3>2. Equipos</h3>
+<form method="post" action="{% url 'registrar_equipo' %}">
+  {% csrf_token %}
+  <label for="id_area_equipo">Área:</label>
+  <select id="id_area_equipo" name="id_area" required>
+    <option value="">Selecciona un área</option>
+    {% for a in areas %}
+      <option value="{{ a.IdArea }}">{{ a.Nombre }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Registrar equipo</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Código</th>
+      <th>Área</th>
+      <th>Estado</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in equipos %}
+      <tr>
+        <td>{{ e.IdEquipo }}</td>
+        <td>{{ e.Codigo }}</td>
+        <td>{{ e.Area }}</td>
+        <td>{{ e.Estado }}</td>
+        <td>
+          <form method="post" action="{% url 'eliminar_equipo' %}" class="inline-form" onsubmit="return confirm('¿Seguro que quieres eliminar este equipo? No se puede recuperar.');">
+            {% csrf_token %}
+            <input type="hidden" name="id_equipo" value="{{ e.IdEquipo }}">
+            <button type="submit" class="btn-eliminar">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="5">No hay equipos registrados.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+<h3>3. Técnicos</h3>
+<form method="post" action="{% url 'crear_tecnico' %}">
+  {% csrf_token %}
+  <label for="id_nombre_tecnico">Nombre:</label>
+  <input id="id_nombre_tecnico" type="text" name="nombre" maxlength="80" required>
+
+  <label for="id_correo_tecnico">Correo:</label>
+  <input id="id_correo_tecnico" type="email" name="correo" required>
+
+  <label for="id_usuario_tecnico">Usuario:</label>
+  <input id="id_usuario_tecnico" type="text" name="username" required>
+
+  <label for="id_password_tecnico">Contraseña:</label>
+  <input id="id_password_tecnico" type="password" name="password" minlength="8" required>
+
+  <button type="submit">Crear técnico y cuenta</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nombre</th>
+      <th>Correo</th>
+      <th>Estado</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tecnicos %}
+      <tr>
+        <td>{{ t.IdTecnico }}</td>
+        <td>{{ t.Nombre }}</td>
+        <td>{{ t.Correo }}</td>
+        <td>
+          {% if t.Activo %}
+            Activo
+          {% else %}
+            Inactivo
+          {% endif %}
+        </td>
+        <td>
+          <form method="post" action="{% url 'cambiar_estado_tecnico' %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="id_tecnico" value="{{ t.IdTecnico }}">
+            {% if t.Activo %}
+              <input type="hidden" name="activo" value="0">
+              <button type="submit">Desactivar</button>
+            {% else %}
+              <input type="hidden" name="activo" value="1">
+              <button type="submit">Activar</button>
+            {% endif %}
+          </form>
+          <form method="post" action="{% url 'eliminar_tecnico' %}" class="inline-form" onsubmit="return confirm('¿Seguro que quieres eliminar este técnico y su cuenta? No se puede recuperar.');">
+            {% csrf_token %}
+            <input type="hidden" name="id_tecnico" value="{{ t.IdTecnico }}">
+            <button type="submit" class="btn-eliminar">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="5">No hay técnicos registrados.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+<h3>4. Repuestos</h3>
+<form method="post" action="{% url 'registrar_repuesto' %}">
+  {% csrf_token %}
+  <label for="id_nombre_repuesto">Nombre:</label>
+  <input id="id_nombre_repuesto" type="text" name="nombre" maxlength="80" required>
+
+  <label for="id_existencia_repuesto">Existencia inicial:</label>
+  <input id="id_existencia_repuesto" type="number" name="existencia" min="0" max="100000000" value="0" required>
+
+  <button type="submit">Registrar repuesto</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>SKU</th>
+      <th>Nombre</th>
+      <th>Existencia</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in repuestos %}
+      <tr>
+        <td>{{ r.IdRepuesto }}</td>
+        <td>{{ r.SKU }}</td>
+        <td>{{ r.Nombre }}</td>
+        <td>{{ r.Existencia }}</td>
+        <td>
+          <form method="post" action="{% url 'eliminar_repuesto' %}" class="inline-form" onsubmit="return confirm('¿Seguro que quieres eliminar este repuesto? No se puede recuperar.');">
+            {% csrf_token %}
+            <input type="hidden" name="id_repuesto" value="{{ r.IdRepuesto }}">
+            <button type="submit" class="btn-eliminar">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="5">No hay repuestos registrados.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+<h3>5. Ajuste de inventario</h3>
+<form method="post" action="{% url 'ajustar_existencia' %}">
+  {% csrf_token %}
+  <label for="id_repuesto_ajuste">Repuesto:</label>
+  <select id="id_repuesto_ajuste" name="id_repuesto" required>
+    <option value="">Selecciona un repuesto</option>
+    {% for r in repuestos %}
+      <option value="{{ r.IdRepuesto }}">{{ r.SKU }} - {{ r.Nombre }} (Actual: {{ r.Existencia }})</option>
+    {% endfor %}
+  </select>
+
+  <label for="id_cantidad_ajuste">Cantidad (+ entrada / - salida, distinta de 0):</label>
+  <input id="id_cantidad_ajuste" type="number" name="cantidad" step="1" required>
+
+  <button type="submit">Aplicar ajuste</button>
+</form>
+{% endblock %}
